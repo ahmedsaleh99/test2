@@ -1,0 +1,11 @@
+[[ $- == *i* ]] || return
+
+if ! shopt -oq posix && [[ -r /usr/share/bash-completion/bash_completion ]] && [[ ! ${BASH_COMPLETION_VERSINFO-} ]]; then
+    source /usr/share/bash-completion/bash_completion
+fi
+
+if [[ -d "$HOME/.bash-history" ]]; then
+    HISTFILE="$HOME/.bash-history/history"
+    shopt -s histappend
+    PROMPT_COMMAND+=('history -a; history -n')
+fi

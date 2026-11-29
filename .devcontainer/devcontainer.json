@@ -1,0 +1,48 @@
+{
+  "name": "DLDevTemplate CUDA",
+  "build": {
+    "dockerfile": "../Dockerfile",
+    "context": "..",
+    "args": {
+      "WORKSPACE_DIR": "/workspaces/${localWorkspaceFolderBasename}"
+    }
+  },
+  "initializeCommand": [
+    "bash",
+    "-c",
+    "bash scripts/prepare_ssh_agent.sh && git submodule update --init --recursive"
+  ],
+  "runArgs": [
+    "--gpus",
+    "all"
+  ],
+  "workspaceMount": "source=${localWorkspaceFolder},target=/workspaces/${localWorkspaceFolderBasename},type=bind",
+  "workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}",
+  "remoteUser": "dev",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-python.python",
+        "openai.chatgpt"
+      ],
+      "settings": {
+        "python.defaultInterpreterPath": "/home/dev/miniforge3/bin/python",
+        "terminal.integrated.defaultProfile.linux": "bash"
+      }
+    }
+  },
+  "mounts": [
+    "source=dldevtemplate-codex-${devcontainerId},target=/home/dev/.codex,type=volume",
+    "source=dldevtemplate-bash-history-${devcontainerId},target=/home/dev/.bash-history,type=volume",
+    "source=${localEnv:HOME}/.ssh/dldevtemplate-agent,target=/run/host-ssh-agent,type=bind"
+  ],
+  "remoteEnv": {
+    "SSH_AUTH_SOCK": "/run/host-ssh-agent/agent.sock"
+  },
+  "containerEnv": {
+    "SSH_AUTH_SOCK": "/run/host-ssh-agent/agent.sock"
+  },
+  "containerUser": "dev",
+  "updateRemoteUserUID": true,
+  "postStartCommand": "sudo chown -R \"$(id -u):$(id -g)\" /home/dev/.codex /home/dev/.bash-history"
+}
